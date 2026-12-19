@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Label Kütüphanesi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+  <div><h1 class="page-title">Label Kütüphanesi</h1>
+    <div class="page-sub">Simülatörün tanıdığı label'lar ve varsayılan parametreleri. Config'e label eklenince bu değerler kopyalanır.{% if not admin_mi %} Kütüphaneyi yalnızca Admin değiştirebilir.{% endif %}</div></div>
+  {% if admin_mi %}<a href="{% url 'label_ekle' %}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Yeni label</a>{% endif %}
+</div>
+<div class="panel">
+  <div class="panel-head">
+    <div class="d-flex gap-2 flex-wrap">
+      <input id="fAra" class="form-control form-control-sm" style="width:220px" placeholder="Label no veya ad ile ara…">
+      <select id="fKod" class="form-select form-select-sm" style="width:170px"><option value="">Tüm kodlamalar</option>
+        {% for k, v in kodlamalar %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    </div>
+    <span class="small text-muted fw-normal"><span id="gorunen">{{ labels|length }}</span> / {{ labels|length }} label</span>
+  </div>
+  <div class="table-responsive">
+  <table class="table table-hover align-middle" id="labelTablo">
+    <thead><tr><th>Label</th><th>Ad</th><th>Kodlama</th><th>Birim</th><th>Bit (LSB–MSB)</th><th>Aralık</th><th>Çözünürlük</th><th>RX / TX</th><th>Hız</th><th>Etkin</th>{% if admin_mi %}<th class="text-end">İşlem</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for l in labels %}
+      <tr data-kod="{{ l.kodlama }}" data-ara="{{ l.label_oktal }} {{ l.ad|lower }}">
+        <td class="mono lbl-no">{{ l.label_oktal }}</td><td>{{ l.ad }}</td>
+        <td><span class="pill pill-info">{{ l.kodlama|upper }}</span>{% if l.format %} <span class="small text-muted">{{ l.format }}</span>{% endif %}</td>
+        <td class="small">{{ l.birim }}</td><td class="mono small">{{ l.lsb }}–{{ l.msb }}</td>
+        <td class="mono small">{% if l.min_deger != l.max_deger %}{{ l.min_deger|floatformat:"-3" }} … {{ l.max_deger|floatformat:"-3" }}{% else %}—{% endif %}</td>
+        <td class="mono small">{{ l.cozunurluk|floatformat:"-8" }}</td><td class="mono small">{{ l.rx_kanal }} / {{ l.tx_kanal }}</td><td class="small">{{ l.bus_hizi }}</td>
+        <td><div class="form-check form-switch m-0"><input class="form-check-input aktif-switch" type="checkbox" data-url="{% url 'label_aktif' l.label_id %}" {% if l.aktif %}checked{% endif %} {% if not admin_mi %}disabled{% endif %}></div></td>
+        {% if admin_mi %}<td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'label_duzenle' l.label_id %}" title="Düzenle"><i class="bi bi-pencil"></i></a>
+          <button class="btn btn-sm btn-outline-danger" data-sil-url="{% url 'label_sil' l.label_id %}" data-onay="Label {{ l.label_oktal }} kütüphaneden silinsin mi? (Config'lerdeki kopyalar etkilenmez.)" title="Sil"><i class="bi bi-trash"></i></button>
+        </td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // DOM filtreleme: sunucuya gitmeden tablo satırları gizlenir/gösterilir
+  function filtrele() {
+    const q = $('#fAra').val().toLowerCase(), kod = $('#fKod').val();
+    let n = 0;
+    $('#labelTablo tbody tr').each(function () {
+      const $r = $(this);
+      const ok = (!q || $r.data('ara').toString().includes(q)) && (!kod || $r.data('kod') === kod);
+      $r.toggle(ok); n += ok;
+    });
+    $('#gorunen').text(n);
+  }
+  $('#fAra, #fKod').on('input change', filtrele);
+
+  // AJAX: etkin/devre dışı anahtarı (devre dışı label config'lere eklenemez)
+  $('.aktif-switch').on('change', function () {
+    const $s = $(this);
+    App.post($s.data('url')).done(r => App.toast(r.mesaj, 'ok')).fail(() => $s.prop('checked', !$s.prop('checked')));
+  });
+</script>
+{% endblock %}

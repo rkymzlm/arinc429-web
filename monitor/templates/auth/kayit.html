@@ -1,0 +1,28 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Kayıt{% endblock %}
+{% block auth %}
+<h2 class="h5 mb-1">Yeni hesap</h2>
+<p class="small text-muted">Yeni hesaplar <span class="badge-role role-Izleyici">İzleyici</span> rolüyle açılır.</p>
+<form method="post" novalidate id="kayitForm">{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <div class="mt-2 small" id="parolaGuc"></div>
+  <button class="btn btn-accent w-100 mt-3">Kayıt ol</button>
+</form>
+<p class="small mt-3 mb-0">Zaten hesabınız var mı? <a href="{% url 'giris' %}">Giriş yapın</a></p>
+{% endblock %}
+{% block scripts %}
+<script>
+  // İstemci tarafı doğrulama (DOM): parola gücü ve eşleşme anlık gösterilir
+  function kontrol() {
+    const p = $('#id_parola').val(), p2 = $('#id_parola2').val();
+    let puan = 0;
+    if (p.length >= 8) puan++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) puan++;
+    if (/\d/.test(p)) puan++; if (/[^A-Za-z0-9]/.test(p)) puan++;
+    const etiket = ['Çok zayıf', 'Zayıf', 'Orta', 'İyi', 'Güçlü'][puan];
+    const renk = ['fail', 'fail', 'warn', 'info', 'ok'][puan];
+    $('#parolaGuc').html(p ? `Parola gücü: <span class="pill pill-${renk}">${etiket}</span>` +
+      (p2 && p !== p2 ? ' <span class="pill pill-fail ms-2">Parolalar eşleşmiyor</span>' : '') : '');
+  }
+  $('#id_parola, #id_parola2').on('input', kontrol);
+</script>
+{% endblock %}

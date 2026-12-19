@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Config{% endblock %}
+{% block content %}
+<div class="mb-4"><h1 class="page-title">{% if yeni %}Yeni JSON config{% else %}Config bilgileri{% endif %}</h1>
+  <div class="page-sub">{% if yeni %}Önce bir ad verin; label'ları bir sonraki ekranda eklersiniz.{% else %}{{ nesne }}{% endif %}</div></div>
+<div class="panel" style="max-width:640px"><div class="panel-body">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" with col="12" %}
+    <div class="mt-4 d-flex gap-2">
+      <button class="btn btn-accent">{% if yeni %}<i class="bi bi-arrow-right"></i> Oluştur ve label eklemeye geç{% else %}<i class="bi bi-check2"></i> Kaydet{% endif %}</button>
+      <a href="{% if nesne %}{% url 'config_detay' nesne.config_id %}{% else %}{% url 'config_listesi' %}{% endif %}" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

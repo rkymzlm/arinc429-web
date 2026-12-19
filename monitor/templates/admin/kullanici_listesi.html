@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Kullanıcılar{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+  <div><h1 class="page-title">Kullanıcı Yönetimi</h1><div class="page-sub">Yeni kullanıcı tanımlama, rol atama, hesap aktif/pasif yapma ve silme. Değişiklikler AJAX ile anında kaydedilir.</div></div>
+  <a href="{% url 'kullanici_ekle' %}" class="btn btn-accent"><i class="bi bi-person-plus"></i> Yeni kullanıcı</a>
+</div>
+<div class="panel">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>#</th><th>Ad Soyad</th><th>Kullanıcı adı</th><th>E-posta</th><th>Rol</th><th>Aktif</th><th>Son giriş</th><th class="text-end">İşlem</th></tr></thead>
+    <tbody>
+    {% for k in kullanicilar %}
+      <tr><td class="mono">{{ k.kullanici_id }}</td><td>{{ k.tam_ad }}{% if k.ben %} <span class="pill pill-info">siz</span>{% endif %}</td>
+        <td class="mono">{{ k.kullanici_adi }}</td><td class="small">{{ k.eposta }}</td>
+        <td><select class="form-select form-select-sm rol-sec" style="width:140px" data-url="{% url 'kullanici_rol' k.kullanici_id %}" data-eski="{{ k.rol_id }}" {% if k.ben %}disabled{% endif %}>
+          {% for r in roller %}<option value="{{ r.rol_id }}" {% if r.rol_id == k.rol_id %}selected{% endif %}>{{ r.rol_adi }}</option>{% endfor %}</select></td>
+        <td><div class="form-check form-switch m-0"><input type="checkbox" class="form-check-input aktif-sec" data-url="{% url 'kullanici_aktif' k.kullanici_id %}" {% if k.aktif %}checked{% endif %} {% if k.ben %}disabled{% endif %}></div></td>
+        <td class="small">{{ k.son_giris|date:"d.m.Y H:i"|default:"—" }}</td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'kullanici_duzenle' k.kullanici_id %}"><i class="bi bi-pencil"></i></a>
+          {% if not k.ben %}<button class="btn btn-sm btn-outline-danger" data-sil-url="{% url 'kullanici_sil' k.kullanici_id %}" data-onay="{{ k.kullanici_adi }} silinsin mi?"><i class="bi bi-trash"></i></button>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="panel mt-3"><div class="panel-head">Yetki matrisi</div>
+  <table class="table table-sm small mb-0">
+    <thead><tr><th>İşlem</th><th>Admin</th><th>Mühendis</th><th>İzleyici</th></tr></thead>
+    <tbody>
+      <tr><td>Config'leri ve label kütüphanesini görüntüleme</td><td>✔</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Config'i test etme, JSON indirme</td><td>✔</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Config oluşturma, kütüphaneden label ekleme, değer girme</td><td>✔</td><td>✔</td><td>—</td></tr>
+      <tr><td>Config'teki label'ın tüm alanlarını düzenleme (bitmap, aralık, kanal, H/L…), kütüphanede olmayan label ekleme</td><td>✔</td><td>—</td><td>—</td></tr>
+      <tr><td>Label kütüphanesini düzenleme</td><td>✔</td><td>—</td><td>—</td></tr>
+      <tr><td>Kullanıcı tanımlama ve rol yönetimi</td><td>✔</td><td>—</td><td>—</td></tr>
+    </tbody></table></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  $('.rol-sec').on('change', function () {
+    const $s = $(this);
+    App.post($s.data('url'), { rol_id: $s.val() })
+      .done(r => { App.toast(r.mesaj, 'ok'); $s.data('eski', $s.val()); })
+      .fail(() => $s.val($s.data('eski')));
+  });
+  $('.aktif-sec').on('change', function () {
+    const $c = $(this);
+    App.post($c.data('url')).done(r => App.toast(r.mesaj, 'ok')).fail(() => $c.prop('checked', !$c.prop('checked')));
+  });
+</script>
+{% endblock %}

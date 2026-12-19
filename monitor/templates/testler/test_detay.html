@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Test #{{ run.calistirma_id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+  <div><div class="small"><a href="{% url 'config_listesi' %}">JSON Config'leri</a> / <a href="{% url 'config_detay' run.config_id %}">{{ run.config.config_adi }}</a> /</div>
+    <h1 class="page-title">Test #{{ run.calistirma_id }} — {{ run.config.config_adi }}</h1>
+    <div class="page-sub">{{ run.tarih|date:"d.m.Y H:i:s" }} · {{ run.kullanici.tam_ad }} · {{ run.label_sayisi }} label</div></div>
+  <div class="d-flex gap-2"><button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Yazdır</button>
+    <a class="btn btn-outline-primary" href="{% url 'config_detay' run.config_id %}"><i class="bi bi-arrow-left"></i> Config'e git</a></div>
+</div>
+<div class="panel mb-3"><div class="panel-body">
+  <div class="mb-2">{% include "partials/sonuc.html" with sonuc=run.sonuc %}
+    <span class="ms-2">{{ run.hata_sayisi }} hata, {{ run.uyari_sayisi }} uyarı</span></div>
+  <ul class="bulgu-listesi">
+  {% for b in bulgular %}
+    <li class="{% if b.seviye == 'HATA' %}hata{% else %}uyari{% endif %}" style="cursor:default">
+      <span class="pill {% if b.seviye == 'HATA' %}pill-fail{% else %}pill-warn{% endif %}">{{ b.seviye }}</span>
+      {% if b.label_oktal %}<span class="lbl-no">{{ b.label_oktal }}</span>{% endif %} <b>{{ b.kural_adi }}:</b> {{ b.mesaj }}</li>
+  {% empty %}<li class="text-success" style="cursor:default"><i class="bi bi-check-circle-fill"></i> Hiçbir sorun bulunmadı.</li>{% endfor %}
+  </ul>
+</div></div>
+<div class="panel"><div class="panel-head">Bu teste dayanarak indirilen JSON dosyaları</div>
+  <div class="panel-body small">
+    {% for a in indirmeler %}<div>{{ a.tarih|date:"d.m.Y H:i:s" }} · {{ a.kullanici.kullanici_adi }} · <span class="mono">{{ a.dosya_adi }}</span> · <span class="mono text-muted">{{ a.sha256 }}</span></div>
+    {% empty %}<span class="text-muted">Bu testten sonra JSON indirilmedi.</span>{% endfor %}
+  </div></div>
+{% endblock %}

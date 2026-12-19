@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}JSON Config'leri{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+  <div><h1 class="page-title">JSON Config'leri</h1>
+    <div class="page-sub">Bir config = simülatöre yüklenecek bir JSON dosyası. Config'i açın → label ekleyip değer girin → test edin → JSON'u indirin.</div></div>
+  {% if yazabilir %}<a href="{% url 'config_ekle' %}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Yeni config</a>{% endif %}
+</div>
+<div class="config-listesi">
+{% for c in configler %}
+  <div class="config-satir silinecek">
+    <div class="flex-grow-1">
+      <a class="fw-semibold fs-6" href="{% url 'config_detay' c.config_id %}">{{ c.config_adi }}</a>
+      <div class="small text-muted">{{ c.aciklama|default:"" }}</div>
+      <div class="small mt-1">
+        <span class="text-muted">{{ c.label_sayisi }} label · {{ c.indirme_sayisi }} indirme ·</span>
+        {% if not c.label_sayisi %}<span class="text-muted"><i class="bi bi-circle"></i> Label eklenmeli</span>
+        {% elif c.guncel and c.son_test.sonuc == 'BASARISIZ' %}<a class="text-danger" href="{% url 'test_detay' c.son_test.calistirma_id %}" title="Test raporunu aç"><i class="bi bi-x-circle-fill"></i> Testte hata var</a>
+        {% elif c.guncel %}<a class="text-success" href="{% url 'test_detay' c.son_test.calistirma_id %}" title="Test raporunu aç"><i class="bi bi-check-circle-fill"></i> JSON indirmeye hazır</a>
+        {% else %}<span class="text-primary"><i class="bi bi-arrow-right-circle"></i> Test bekliyor</span>{% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <a class="btn btn-outline-primary" href="{% url 'config_detay' c.config_id %}">Aç</a>
+      {% if yazabilir %}<button class="btn btn-outline-danger" title="Sil" data-sil-url="{% url 'config_sil' c.config_id %}" data-onay="{{ c.config_adi }} ve tüm label'ları, testleri silinsin mi?"><i class="bi bi-trash"></i></button>{% endif %}
+    </div>
+  </div>
+{% empty %}
+  <div class="bos-mesaj">Henüz config yok.{% if yazabilir %} <a href="{% url 'config_ekle' %}">İlk config'i oluşturun</a>.{% endif %}</div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Profilim{% endblock %}
+{% block content %}
+<div class="mb-4"><h1 class="page-title">Profilim</h1><div class="page-sub">Hesap bilgileri ve parola değiştirme</div></div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="panel"><div class="panel-head">Hesap</div><div class="panel-body">
+    <dl class="row mb-0 small">
+      <dt class="col-5 text-muted">Ad Soyad</dt><dd class="col-7">{{ kullanici.tam_ad }}</dd>
+      <dt class="col-5 text-muted">Kullanıcı adı</dt><dd class="col-7 mono">{{ kullanici.kullanici_adi }}</dd>
+      <dt class="col-5 text-muted">E-posta</dt><dd class="col-7">{{ kullanici.eposta }}</dd>
+      <dt class="col-5 text-muted">Rol</dt><dd class="col-7"><span class="badge-role role-{{ rol }}">{{ rol }}</span></dd>
+      <dt class="col-5 text-muted">Kayıt</dt><dd class="col-7">{{ kullanici.kayit_tarihi|date:"d.m.Y H:i" }}</dd>
+      <dt class="col-5 text-muted">Son giriş</dt><dd class="col-7">{{ kullanici.son_giris|date:"d.m.Y H:i"|default:"—" }}</dd>
+    </dl>
+  </div></div></div>
+  <div class="col-lg-7"><div class="panel"><div class="panel-head">Parola değiştir</div><div class="panel-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" with col="12" %}
+      <button class="btn btn-accent mt-3">Güncelle</button></form>
+  </div></div></div>
+</div>
+{% endblock %}

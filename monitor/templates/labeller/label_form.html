@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Label{% endblock %}
+{% block content %}
+<div class="mb-4"><h1 class="page-title">{% if yeni %}Kütüphaneye yeni label{% else %}Label düzenle{% endif %}</h1>
+  <div class="page-sub">{% if nesne %}{{ nesne }}{% else %}Simülatör JSON'undaki alanların karşılıkları parantez içinde yazılıdır.{% endif %}</div></div>
+<div class="panel" style="max-width:900px"><div class="panel-body">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" with col="4" %}
+    <div class="mt-4 d-flex gap-2">
+      <button class="btn btn-accent"><i class="bi bi-check2"></i> Kaydet</button>
+      <a href="{% url 'label_listesi' %}" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

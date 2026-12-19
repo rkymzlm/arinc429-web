@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ c.config_adi }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+  <div><div class="small"><a href="{% url 'config_listesi' %}">JSON Config'leri</a> /</div>
+    <h1 class="page-title">{{ c.config_adi }}</h1>
+    <div class="page-sub">{% if c.aciklama %}{{ c.aciklama }} · {% endif %}Oluşturan {{ c.olusturan.kullanici_adi }}</div></div>
+  {% if yazabilir %}<a href="{% url 'config_duzenle' c.config_id %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Adı / açıklamayı düzenle</a>{% endif %}
+</div>
+
+<!-- ============ 1. LABEL'LAR VE DEĞERLER ============ -->
+<section class="bolum">
+  <h2 class="bolum-baslik"><span class="step-no">1</span> Label ekle, değer gir
+    <span class="bolum-not">
+      {% if admin_mi %}Kütüphaneden label ekleyin ya da sıfırdan label oluşturun. Tüm alanları değiştirebilirsiniz; değişiklikler otomatik kaydedilir.
+      {% elif yazabilir %}Kütüphaneden label ekleyin ve değerini girin. Değerler otomatik kaydedilir.
+      {% else %}Bu config'i görüntülüyorsunuz. Değer girme yetkiniz yok; test edip JSON indirebilirsiniz.{% endif %}
+    </span></h2>
+
+  {% if yazabilir %}
+  <div class="ekle-cubugu">
+    <select id="labelSec" class="form-select">
+      <option value="">Eklenecek label'ı seçin…</option>
+      {% for l in kutuphane %}<option value="{{ l.label_id }}">{{ l.label_oktal }} — {{ l.ad }}{% if l.birim %} ({{ l.birim }}){% endif %} · TX {{ l.tx_kanal }}</option>{% endfor %}
+    </select>
+    <button id="btnLabelEkle" class="btn btn-accent text-nowrap"><i class="bi bi-plus-lg"></i> Label ekle</button>
+    {% if admin_mi %}<button id="btnBosLabel" class="btn btn-outline-primary text-nowrap" title="Kütüphanede olmayan bir label'ı tüm alanlarıyla elle girin"><i class="bi bi-pencil-square"></i> Yeni label (elle)</button>{% endif %}
+  </div>
+  {% endif %}
+
+  <div id="kartlar">{% for html in kartlar %}{{ html }}{% endfor %}</div>
+  <div id="bosMesaj" class="bos-mesaj {% if label_sayisi %}d-none{% endif %}">Henüz label yok.{% if yazabilir %} Yukarıdaki listeden bir label seçip <b>Label ekle</b>'ye basın.{% endif %}</div>
+</section>
+
+<!-- ============ 2. TEST ============ -->
+<section class="bolum">
+  <h2 class="bolum-baslik"><span class="step-no">2</span> Test et
+    <span class="bolum-not">Girilen değerler kontrol edilir: sayı mı, aralıkta mı, saat/tarih geçerli mi, bit alanına sığıyor mu. Simülatöre hiçbir şey gönderilmez.</span></h2>
+  <div class="panel"><div class="panel-body">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <button id="btnTest" class="btn btn-accent"><i class="bi bi-clipboard-check"></i> Config'i test et</button>
+      <div><span class="small text-muted">Son sonuç:</span> <span id="testDurum">
+        {% if son_test %}{% include "partials/sonuc.html" with sonuc=son_test.sonuc %}
+          <span class="small text-muted">{{ son_test.tarih|date:"d.m.Y H:i" }}{% if not son_guncel %} · config sonradan değişti{% endif %}</span>
+        {% else %}{% include "partials/sonuc.html" with sonuc=None %}{% endif %}</span></div>
+    </div>
+    <div id="testBilgi" class="small mt-2"></div>
+    <ul id="bulgular" class="bulgu-listesi"></ul>
+  </div></div>
+</section>
+
+<!-- ============ 3. JSON ============ -->
+<section class="bolum">
+  <h2 class="bolum-baslik"><span class="step-no">3</span> JSON indir
+    <span class="bolum-not">Dosya simülatöre yüklenir; encode ve gönderme simülatörde yapılır.</span></h2>
+  <div class="panel"><div class="panel-body">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a id="btnJson" href="{% url 'config_json' c.config_id %}" class="btn btn-accent {% if not gecerli_test %}disabled{% endif %}"><i class="bi bi-download"></i> JSON indir</a>
+      <button id="btnOnizle" class="btn btn-outline-secondary"><i class="bi bi-braces"></i> İçeriğine bak</button>
+      <span class="small text-muted" id="jsonNot">{% if not gecerli_test %}İndirme düğmesi, test hatasız geçince açılır.{% endif %}</span>
+    </div>
+    <pre id="jsonIcerik" class="json-onizleme mono small" style="display:none"></pre>
+    {% if indirmeler %}<div class="small text-muted mt-2">Son indirmeler:
+      {% for a in indirmeler %}{{ a.tarih|date:"d.m.Y H:i" }} ({{ a.kullanici.kullanici_adi }}){% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+  </div></div>
+</section>
+
+<script id="ayar" type="application/json">{"id": {{ c.config_id }}, "admin": {{ admin_mi|yesno:"true,false" }}, "yazabilir": {{ yazabilir|yesno:"true,false" }}}</script>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/config.js' %}"></script>{% endblock %}

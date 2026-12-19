@@ -1,0 +1,50 @@
+{# Config'teki bir label'ın kartı. Admin tüm alanları, Mühendis yalnızca değeri değiştirir, İzleyici yalnızca görür. #}
+{% with hata=k.denetim.0 %}
+<div class="label-kart silinecek {% if hata.seviye == 'HATA' %}kart-hata{% elif hata.seviye == 'UYARI' %}kart-uyari{% endif %}"
+     id="kart{{ k.kayit_id }}" data-id="{{ k.kayit_id }}" data-kaydet-url="{% url 'config_label_kaydet' k.kayit_id %}"
+     data-kodlama="{{ k.kodlama }}" data-format="{{ k.format|default:'' }}" data-min="{{ k.min_deger|stringformat:'r' }}"
+     data-max="{{ k.max_deger|stringformat:'r' }}" data-lsb="{{ k.lsb }}" data-msb="{{ k.msb }}"
+     data-coz="{{ k.cozunurluk|stringformat:'r' }}" data-birim="{{ k.birim }}">
+  <div class="kart-bas">
+    <span class="lbl-no fs-6">{{ k.label_oktal }}</span>
+    <b class="kart-ad">{{ k.ad }}</b>
+    <span class="pill pill-info">{{ k.kodlama|upper }}</span>
+    <span class="small text-muted kart-ozet">TX {{ k.tx_kanal }} · RX {{ k.rx_kanal }} · {{ k.bus_hizi }} · bit {{ k.lsb }}–{{ k.msb }}</span>
+    <span class="small text-success kayit-durum ms-auto"></span>
+    {% if yazabilir %}<button type="button" class="btn btn-sm btn-outline-danger py-0" title="Config'ten kaldır"
+        data-sil-url="{% url 'config_label_sil' k.kayit_id %}" data-onay="{{ k.label_oktal }} — {{ k.ad }} config'ten kaldırılsın mı?"><i class="bi bi-x-lg"></i></button>{% endif %}
+  </div>
+
+  {% if admin_mi %}
+  <div class="row g-2 kart-alanlar">
+    <div class="col-4 col-md-2"><label class="form-label">Label (oktal)</label><input class="form-control form-control-sm mono" name="label_oktal" value="{{ k.label_oktal }}" maxlength="3"><div class="alan-hata" data-alan="label_oktal"></div></div>
+    <div class="col-8 col-md-4"><label class="form-label">Ad (name)</label><input class="form-control form-control-sm" name="ad" value="{{ k.ad }}" maxlength="80"><div class="alan-hata" data-alan="ad"></div></div>
+    <div class="col-6 col-md-2"><label class="form-label">Birim (unit)</label><input class="form-control form-control-sm" name="birim" value="{{ k.birim }}" maxlength="20"><div class="alan-hata" data-alan="birim"></div></div>
+    <div class="col-6 col-md-2"><label class="form-label">Kodlama</label><select class="form-select form-select-sm" name="kodlama">
+      <option value="bnr" {% if k.kodlama == 'bnr' %}selected{% endif %}>BNR</option><option value="bcd" {% if k.kodlama == 'bcd' %}selected{% endif %}>BCD</option><option value="char" {% if k.kodlama == 'char' %}selected{% endif %}>CHAR</option></select><div class="alan-hata" data-alan="kodlama"></div></div>
+    <div class="col-6 col-md-2"><label class="form-label">Format</label><select class="form-select form-select-sm" name="format">
+      <option value="" {% if not k.format %}selected{% endif %}>—</option><option value="hr_min" {% if k.format == 'hr_min' %}selected{% endif %}>hr_min</option><option value="date" {% if k.format == 'date' %}selected{% endif %}>date</option></select><div class="alan-hata" data-alan="format"></div></div>
+    <div class="col-3 col-md-1"><label class="form-label">LSB</label><input class="form-control form-control-sm mono" name="lsb" value="{{ k.lsb }}" inputmode="numeric" data-tip="tam"><div class="alan-hata" data-alan="lsb"></div></div>
+    <div class="col-3 col-md-1"><label class="form-label">MSB</label><input class="form-control form-control-sm mono" name="msb" value="{{ k.msb }}" inputmode="numeric" data-tip="tam"><div class="alan-hata" data-alan="msb"></div></div>
+    <div class="col-6 col-md-2"><label class="form-label">Min</label><input class="form-control form-control-sm mono" name="min_deger" value="{{ k.min_deger|stringformat:'g' }}" inputmode="decimal" data-tip="sayi"><div class="alan-hata" data-alan="min_deger"></div></div>
+    <div class="col-6 col-md-2"><label class="form-label">Max</label><input class="form-control form-control-sm mono" name="max_deger" value="{{ k.max_deger|stringformat:'g' }}" inputmode="decimal" data-tip="sayi"><div class="alan-hata" data-alan="max_deger"></div></div>
+    <div class="col-6 col-md-2"><label class="form-label">Çözünürlük</label><input class="form-control form-control-sm mono" name="cozunurluk" value="{{ k.cozunurluk|stringformat:'r' }}" inputmode="decimal" data-tip="sayi"><div class="alan-hata" data-alan="cozunurluk"></div></div>
+    <div class="col-4 col-md-1"><label class="form-label">RX</label><input class="form-control form-control-sm mono" name="rx_kanal" value="{{ k.rx_kanal }}" inputmode="numeric" data-tip="tam"><div class="alan-hata" data-alan="rx_kanal"></div></div>
+    <div class="col-4 col-md-1"><label class="form-label">TX</label><input class="form-control form-control-sm mono" name="tx_kanal" value="{{ k.tx_kanal }}" inputmode="numeric" data-tip="tam"><div class="alan-hata" data-alan="tx_kanal"></div></div>
+    <div class="col-4 col-md-2"><label class="form-label">Hız (H/L)</label><select class="form-select form-select-sm" name="bus_hizi">
+      <option value="HS" {% if k.bus_hizi == 'HS' %}selected{% endif %}>HS</option><option value="LS" {% if k.bus_hizi == 'LS' %}selected{% endif %}>LS</option><option value="Auto" {% if k.bus_hizi == 'Auto' %}selected{% endif %}>Auto</option></select><div class="alan-hata" data-alan="bus_hizi"></div></div>
+  </div>
+  {% endif %}
+
+  <div class="deger-satir">
+    <label class="form-label mb-0" for="deger{{ k.kayit_id }}">Değer</label>
+    <div class="input-group input-group-sm deger-kutu">
+      <input class="form-control mono deger-input {% if hata.seviye == 'HATA' %}is-invalid{% endif %}" id="deger{{ k.kayit_id }}" name="deger"
+             value="{{ k.deger|default:'' }}" maxlength="40" autocomplete="off" {% if not yazabilir %}readonly{% endif %} placeholder="değer girin">
+      {% if k.birim %}<span class="input-group-text">{{ k.birim }}</span>{% endif %}
+    </div>
+    <span class="small text-muted ipucu">{{ k.ipucu }}</span>
+  </div>
+  <div class="deger-mesaj small {% if hata.seviye == 'HATA' %}text-danger{% elif hata.seviye == 'UYARI' %}text-warning-emphasis{% endif %}">{% if hata %}{{ hata.mesaj }}{% endif %}</div>
+</div>
+{% endwith %}

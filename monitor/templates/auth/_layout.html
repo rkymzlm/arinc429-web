@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block shell %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <h1 class="h4 mb-1">ARINC 429 Veri İzleme ve Test Yönetim Sistemi</h1>
+    </div>
+    {% include "partials/messages.html" %}
+    <div class="panel"><div class="panel-body p-4">{% block auth %}{% endblock %}</div></div>
+    <p class="text-center text-muted small mt-3 mb-0">BLM5227 Web Programlama · Django MVC + SQLite (Database First)</p>
+  </div>
+</div>
+{% endblock %}
